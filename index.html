@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#020617">
+<title>Darts Zähler</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
+@layer properties;
+@layer theme, base, components, utilities;
+@layer theme {
+  :root, :host {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+      "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+      "Segoe UI Symbol", "Noto Color Emoji";
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+      "Courier New", monospace;
+    --color-red-800: oklch(44.4% 0.177 26.899);
+    --color-amber-200: oklch(92.4% 0.12 95.746);
+    --color-amber-400: oklch(82.8% 0.189 84.429);
+    --color-amber-900: oklch(41.4% 0.112 45.904);
+    --color-emerald-400: oklch(76.5% 0.177 163.223);
+    --color-emerald-500: oklch(69.6% 0.17 162.48);
+    --color-emerald-600: oklch(59.6% 0.145 163.225);
+    --color-emerald-950: oklch(26.2% 0.051 172.552);
+    --color-rose-500: oklch(64.5% 0.246 16.439);
+    --color-rose-600: oklch(58.6% 0.253 17.585);
+    --color-rose-950: oklch(27.1% 0.105 12.094);
+    --color-slate-100: oklch(96.8% 0.007 247.896);
+    --color-slate-200: oklch(92.9% 0.013 255.508);
+    --color-slate-400: oklch(70.4% 0.04 256.788);
+    --color-slate-500: oklch(55.4% 0.046 257.417);
+    --color-slate-700: oklch(37.2% 0.044 257.287);
+    --color-slate-800: oklch(27.9% 0.041 260.031);
+    --color-slate-900: oklch(20.8% 0.042 265.755);
+    --color-slate-950: oklch(12.9% 0.042 264.695);
+    --color-black: #000;
+    --spacing: 0.25rem;
+    --container-sm: 24rem;
+    --container-md: 28rem;
+    --text-xs: 0.75rem;
+    --text-xs--line-height: calc(1 / 0.75);
+    --text-sm: 0.875rem;
+    --text-sm--line-height: calc(1.25 / 0.875);
+    --text-lg: 1.125rem;
+    --text-lg--line-height: calc(1.75 / 1.125);
+    --text-xl: 1.25rem;
+    --text-xl--line-height: calc(1.75 / 1.25);
+    --text-2xl: 1.5rem;
+    --text-2xl--line-height: calc(2 / 1.5);
+    --text-3xl: 1.875rem;
+    --text-3xl--line-height: calc(2.25 / 1.875);
+    --text-6xl: 3.75rem;
+    --text-6xl--line-height: 1;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --font-weight-black: 900;
+    --tracking-widest: 0.1em;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.75rem;
+    --radius-2xl: 1rem;
+    --radius-3xl: 1.5rem;
+    --default-font-family: var(--font-sans);
+    --default-mono-font-family: var(--font-mono);
+  }
+}
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  html, :host {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+    font-feature-settings: var(--default-font-feature-settings, normal);
+    font-variation-settings: var(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+  b, strong {
+    font-weight: bolder;
+  }
+  code, kbd, samp, pre {
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+    font-feature-settings: var(--default-mono-font-feature-settings, normal);
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
+    font-size: 1em;
+  }
+  small {
+    font-size: 80%;
+  }
+  sub, sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+  sub {
+    bottom: -0.25em;
+  }
+  sup {
+    top: -0.5em;
+  }
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+  :-moz-focusring:where(:not(iframe)) {
+    outline: auto;
+  }
+  progress {
+    vertical-align: baseline;
+  }
+  summary {
+    display: list-item;
+  }
+  ol, ul, menu {
+    list-style: none;
+  }
+  img, svg, video, canvas, audio, iframe, embed, object {
+    display: block;
+    vertical-align: middle;
+  }
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+  button, input, select, optgroup, textarea, ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+  ::placeholder {
+    opacity: 1;
+  }
+  @supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: currentcolor;
+      @supports (color: color-mix(in lab, red, red)) {
+        color: color-mix(in oklab, currentcolor 50%, transparent);
+      }
+    }
+  }
+  textarea {
+    resize: vertical;
+  }
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+  ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+  ::-webkit-calendar-picker-indicator {
+    line-height: 1;
+  }
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
+    appearance: button;
+  }
+  ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
+    height: auto;
+  }
+  [hidden]:where(:not([hidden="until-found"])) {
+    display: none !important;
+  }
+}
+@layer utilities {
+  .visible {
+    visibility: visible;
+  }
+  .fixed {
+    position: fixed;
+  }
+  .inset-0 {
+    inset: 0px;
+  }
+  .z-10 {
+    z-index: 10;
+  }
+  .mx-auto {
+    margin-inline: auto;
+  }
+  .mb-1 {
+    margin-bottom: var(--spacing);
+  }
+  .mb-2 {
+    margin-bottom: calc(var(--spacing) * 2);
+  }
+  .flex {
+    display: flex;
+  }
+  .grid {
+    display: grid;
+  }
+  .hidden {
+    display: none;
+  }
+  .h-2 {
+    height: calc(var(--spacing) * 2);
+  }
+  .h-4 {
+    height: calc(var(--spacing) * 4);
+  }
+  .h-5 {
+    height: calc(var(--spacing) * 5);
+  }
+  .h-10 {
+    height: calc(var(--spacing) * 10);
+  }
+  .h-12 {
+    height: calc(var(--spacing) * 12);
+  }
+  .h-dvh {
+    height: 100dvh;
+  }
+  .min-h-44 {
+    min-height: calc(var(--spacing) * 44);
+  }
+  .w-16 {
+    width: calc(var(--spacing) * 16);
+  }
+  .w-full {
+    width: 100%;
+  }
+  .max-w-md {
+    max-width: var(--container-md);
+  }
+  .max-w-sm {
+    max-width: var(--container-sm);
+  }
+  .min-w-0 {
+    min-width: 0px;
+  }
+  .flex-1 {
+    flex: 1;
+  }
+  .shrink-0 {
+    flex-shrink: 0;
+  }
+  .auto-rows-fr {
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+  .grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .grid-cols-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .flex-col {
+    flex-direction: column;
+  }
+  .flex-wrap {
+    flex-wrap: wrap;
+  }
+  .items-center {
+    align-items: center;
+  }
+  .items-stretch {
+    align-items: stretch;
+  }
+  .justify-between {
+    justify-content: space-between;
+  }
+  .justify-center {
+    justify-content: center;
+  }
+  .gap-1 {
+    gap: var(--spacing);
+  }
+  .gap-1\.5 {
+    gap: calc(var(--spacing) * 1.5);
+  }
+  .gap-2 {
+    gap: calc(var(--spacing) * 2);
+  }
+  :where(.space-y-1 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(var(--spacing) * var(--tw-space-y-reverse));
+    margin-block-end: calc(var(--spacing) * calc(1 - var(--tw-space-y-reverse)));
+  }
+  :where(.space-y-2 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 2) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse)));
+  }
+  :where(.space-y-3 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 3) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 3) * calc(1 - var(--tw-space-y-reverse)));
+  }
+  :where(.space-y-4 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 4) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 4) * calc(1 - var(--tw-space-y-reverse)));
+  }
+  .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .overflow-y-auto {
+    overflow-y: auto;
+  }
+  .rounded-2xl {
+    border-radius: var(--radius-2xl);
+  }
+  .rounded-3xl {
+    border-radius: var(--radius-3xl);
+  }
+  .rounded-full {
+    border-radius: calc(infinity * 1px);
+  }
+  .rounded-lg {
+    border-radius: var(--radius-lg);
+  }
+  .rounded-xl {
+    border-radius: var(--radius-xl);
+  }
+  .border {
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+  }
+  .border-2 {
+    border-style: var(--tw-border-style);
+    border-width: 2px;
+  }
+  .border-emerald-400 {
+    border-color: var(--color-emerald-400);
+  }
+  .border-slate-700 {
+    border-color: var(--color-slate-700);
+  }
+  .border-slate-800 {
+    border-color: var(--color-slate-800);
+  }
+  .bg-amber-900 {
+    background-color: var(--color-amber-900);
+  }
+  .bg-black\/80 {
+    background-color: color-mix(in srgb, #000 80%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-black) 80%, transparent);
+    }
+  }
+  .bg-emerald-500 {
+    background-color: var(--color-emerald-500);
+  }
+  .bg-emerald-600 {
+    background-color: var(--color-emerald-600);
+  }
+  .bg-emerald-950 {
+    background-color: var(--color-emerald-950);
+  }
+  .bg-red-800 {
+    background-color: var(--color-red-800);
+  }
+  .bg-rose-500 {
+    background-color: var(--color-rose-500);
+  }
+  .bg-rose-600 {
+    background-color: var(--color-rose-600);
+  }
+  .bg-rose-950 {
+    background-color: var(--color-rose-950);
+  }
+  .bg-slate-200 {
+    background-color: var(--color-slate-200);
+  }
+  .bg-slate-700 {
+    background-color: var(--color-slate-700);
+  }
+  .bg-slate-800 {
+    background-color: var(--color-slate-800);
+  }
+  .bg-slate-900 {
+    background-color: var(--color-slate-900);
+  }
+  .bg-slate-950 {
+    background-color: var(--color-slate-950);
+  }
+  .p-2 {
+    padding: calc(var(--spacing) * 2);
+  }
+  .p-3 {
+    padding: calc(var(--spacing) * 3);
+  }
+  .p-5 {
+    padding: calc(var(--spacing) * 5);
+  }
+  .p-6 {
+    padding: calc(var(--spacing) * 6);
+  }
+  .px-2 {
+    padding-inline: calc(var(--spacing) * 2);
+  }
+  .px-3 {
+    padding-inline: calc(var(--spacing) * 3);
+  }
+  .px-4 {
+    padding-inline: calc(var(--spacing) * 4);
+  }
+  .py-1 {
+    padding-block: var(--spacing);
+  }
+  .py-2 {
+    padding-block: calc(var(--spacing) * 2);
+  }
+  .py-3 {
+    padding-block: calc(var(--spacing) * 3);
+  }
+  .py-4 {
+    padding-block: calc(var(--spacing) * 4);
+  }
+  .py-8 {
+    padding-block: calc(var(--spacing) * 8);
+  }
+  .pt-2 {
+    padding-top: calc(var(--spacing) * 2);
+  }
+  .text-center {
+    text-align: center;
+  }
+  .text-right {
+    text-align: right;
+  }
+  .font-sans {
+    font-family: var(--font-sans);
+  }
+  .text-2xl {
+    font-size: var(--text-2xl);
+    line-height: var(--tw-leading, var(--text-2xl--line-height));
+  }
+  .text-3xl {
+    font-size: var(--text-3xl);
+    line-height: var(--tw-leading, var(--text-3xl--line-height));
+  }
+  .text-6xl {
+    font-size: var(--text-6xl);
+    line-height: var(--tw-leading, var(--text-6xl--line-height));
+  }
+  .text-lg {
+    font-size: var(--text-lg);
+    line-height: var(--tw-leading, var(--text-lg--line-height));
+  }
+  .text-sm {
+    font-size: var(--text-sm);
+    line-height: var(--tw-leading, var(--text-sm--line-height));
+  }
+  .text-xl {
+    font-size: var(--text-xl);
+    line-height: var(--tw-leading, var(--text-xl--line-height));
+  }
+  .text-xs {
+    font-size: var(--text-xs);
+    line-height: var(--tw-leading, var(--text-xs--line-height));
+  }
+  .leading-10 {
+    --tw-leading: calc(var(--spacing) * 10);
+    line-height: calc(var(--spacing) * 10);
+  }
+  .leading-none {
+    --tw-leading: 1;
+    line-height: 1;
+  }
+  .font-black {
+    --tw-font-weight: var(--font-weight-black);
+    font-weight: var(--font-weight-black);
+  }
+  .font-bold {
+    --tw-font-weight: var(--font-weight-bold);
+    font-weight: var(--font-weight-bold);
+  }
+  .font-semibold {
+    --tw-font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
+  }
+  .tracking-widest {
+    --tw-tracking: var(--tracking-widest);
+    letter-spacing: var(--tracking-widest);
+  }
+  .whitespace-pre-line {
+    white-space: pre-line;
+  }
+  .text-amber-200 {
+    color: var(--color-amber-200);
+  }
+  .text-amber-400 {
+    color: var(--color-amber-400);
+  }
+  .text-emerald-400 {
+    color: var(--color-emerald-400);
+  }
+  .text-slate-100 {
+    color: var(--color-slate-100);
+  }
+  .text-slate-400 {
+    color: var(--color-slate-400);
+  }
+  .text-slate-500 {
+    color: var(--color-slate-500);
+  }
+  .text-slate-950 {
+    color: var(--color-slate-950);
+  }
+  .uppercase {
+    text-transform: uppercase;
+  }
+  .tabular-nums {
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal,) var(--tw-slashed-zero,) var(--tw-numeric-figure,) var(--tw-numeric-spacing,) var(--tw-numeric-fraction,);
+  }
+  .antialiased {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  .\!ring {
+    --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor) !important;
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow) !important;
+  }
+  .filter {
+    filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
+  }
+  .select-none {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .active\:scale-95:active {
+    --tw-scale-x: 95%;
+    --tw-scale-y: 95%;
+    --tw-scale-z: 95%;
+    scale: var(--tw-scale-x) var(--tw-scale-y);
+  }
+}
+@property --tw-space-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-border-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+@property --tw-leading {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-font-weight {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-tracking {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ordinal {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-slashed-zero {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-figure {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-spacing {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-fraction {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-inset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-ring-inset {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-offset-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --tw-ring-offset-color {
+  syntax: "*";
+  inherits: false;
+  initial-value: #fff;
+}
+@property --tw-ring-offset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-blur {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-brightness {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-contrast {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-grayscale {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-hue-rotate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-invert {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-opacity {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-saturate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-sepia {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-drop-shadow-size {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-scale-x {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-scale-y {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-scale-z {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@layer properties {
+  @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
+    *, ::before, ::after, ::backdrop {
+      --tw-space-y-reverse: 0;
+      --tw-border-style: solid;
+      --tw-leading: initial;
+      --tw-font-weight: initial;
+      --tw-tracking: initial;
+      --tw-ordinal: initial;
+      --tw-slashed-zero: initial;
+      --tw-numeric-figure: initial;
+      --tw-numeric-spacing: initial;
+      --tw-numeric-fraction: initial;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-blur: initial;
+      --tw-brightness: initial;
+      --tw-contrast: initial;
+      --tw-grayscale: initial;
+      --tw-hue-rotate: initial;
+      --tw-invert: initial;
+      --tw-opacity: initial;
+      --tw-saturate: initial;
+      --tw-sepia: initial;
+      --tw-drop-shadow: initial;
+      --tw-drop-shadow-color: initial;
+      --tw-drop-shadow-alpha: 100%;
+      --tw-drop-shadow-size: initial;
+      --tw-scale-x: 1;
+      --tw-scale-y: 1;
+      --tw-scale-z: 1;
+    }
+  }
+}
+</style>
+<style>
+  button{touch-action:manipulation;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+  button:disabled{opacity:.3}
+  .hidden{display:none!important}
+</style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased">
+
+<section id="setup" class="max-w-md mx-auto p-5 space-y-4">
+  <h1 class="text-3xl font-black pt-2">🎯 Darts <span id="title" class="text-emerald-400">501</span></h1>
+  <div><p class="text-sm text-slate-400 mb-1">Punktzahl pro Leg</p><div id="optStart" class="grid grid-cols-3 gap-2"></div></div>
+  <div><p class="text-sm text-slate-400 mb-1">Checkout-Regel</p><div id="optOut" class="grid grid-cols-2 gap-2"></div></div>
+  <div><p class="text-sm text-slate-400 mb-1">Modus</p><div id="optMode" class="grid grid-cols-2 gap-2"></div></div>
+  <div><p id="targetLabel" class="text-sm text-slate-400 mb-1"></p><div id="optTarget" class="grid grid-cols-5 gap-2"></div></div>
+  <div id="perSetBox"><p class="text-sm text-slate-400 mb-1">Legs pro Set (First to)</p><div id="optPerSet" class="grid grid-cols-3 gap-2"></div></div>
+  <div><p class="text-sm text-slate-400 mb-1">Gegner</p><div id="optOpp" class="grid grid-cols-2 gap-2"></div></div>
+  <div id="botBox"><p id="levelLabel" class="text-sm text-slate-400 mb-1"></p><div id="optLevel" class="grid grid-cols-5 gap-2"></div></div>
+  <div><p class="text-sm text-slate-400 mb-1">Spieler</p><div id="optCount" class="grid grid-cols-4 gap-2 mb-2"></div><div id="names" class="space-y-2"></div><datalist id="known"></datalist></div>
+  <button id="start" class="w-full rounded-2xl bg-emerald-500 text-slate-950 font-bold text-lg py-4">Spiel starten</button>
+  <button id="resume" class="hidden w-full rounded-2xl bg-slate-800 py-3">Laufendes Spiel fortsetzen</button>
+  <button id="toStats" class="w-full rounded-2xl bg-slate-800 py-3">📊 Statistiken</button>
+</section>
+
+<main id="game" class="hidden h-dvh max-w-md mx-auto p-2 flex flex-col gap-2 overflow-y-auto">
+  <header class="flex justify-between items-center">
+    <button id="menu" class="rounded-lg bg-slate-800 px-3 py-1 text-sm">← Menü</button>
+    <span id="info" class="text-xs text-slate-400"></span>
+    <button id="gameStats" class="rounded-lg bg-slate-800 px-3 py-1 text-sm" aria-label="Statistiken">📊</button>
+  </header>
+  <div id="players" class="grid gap-1.5"></div>
+  <div class="rounded-xl bg-slate-900 px-3 py-2 h-12 shrink-0 flex items-center gap-2">
+    <span class="text-xs uppercase text-slate-500">Finish</span>
+    <div id="checkout" class="flex gap-1.5 text-lg"></div>
+  </div>
+  <div class="flex gap-1.5 items-stretch">
+    <div id="slots" class="grid grid-cols-3 gap-1.5 flex-1"></div>
+    <div class="w-16 text-right"><div id="total" class="text-2xl font-black tabular-nums leading-10">0</div></div>
+  </div>
+  <p id="msg" class="h-4 text-center text-xs text-amber-400" aria-live="polite"></p>
+  <div id="multi" class="grid grid-cols-3 gap-1.5"></div>
+  <div id="pad" class="grid grid-cols-5 auto-rows-fr gap-1.5 flex-1 min-h-44"></div>
+  <div id="extra" class="grid grid-cols-4 gap-1.5"></div>
+</main>
+
+<section id="stats" class="hidden max-w-md mx-auto p-3 space-y-3">
+  <button id="closeStats" class="rounded-lg bg-slate-800 px-3 py-2 text-sm">← Zurück</button>
+  <div id="statPlayers" class="flex flex-wrap gap-1.5"></div>
+  <div id="statRule" class="grid grid-cols-2 gap-2"></div>
+  <div id="statBody" class="space-y-3"></div>
+  <div class="grid grid-cols-2 gap-2 pt-2">
+    <button id="export" class="rounded-xl bg-slate-800 py-3 text-sm">Sicherung speichern</button>
+    <button id="import" class="rounded-xl bg-slate-800 py-3 text-sm">Sicherung laden</button>
+  </div>
+  <p id="statMsg" class="text-center text-xs text-amber-400"></p>
+  <input id="file" type="file" accept=".json,application/json" class="hidden">
+</section>
+
+<div id="modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-5 z-10">
+  <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-700 p-6 text-center space-y-4">
+    <h2 id="mTitle" class="text-2xl font-black"></h2>
+    <p id="mText" class="text-slate-400 whitespace-pre-line"></p>
+    <div id="mButtons" class="flex flex-col gap-2"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- Checkout-Logik ---------- */
+const DARTS = [];
+for (let n = 1; n <= 20; n++) {
+  DARTS.push({l: String(n), v: n, m: 1, c: 1});
+  DARTS.push({l: 'D' + n, v: 2 * n, m: 2, c: 6});
+  DARTS.push({l: 'T' + n, v: 3 * n, m: 3, c: n >= 17 ? 3 : 5});
+}
+DARTS.push({l: '25', v: 25, m: 1, c: 4});
+DARTS.push({l: 'Bull', v: 50, m: 2, c: 8});
+
+// Beliebte Schlussdoppel: kleiner = besser
+const DOUBLE_ORDER = [20,16,18,12,8,10,4,6,14,2,9,19,17,15,13,11,7,5,3,1];
+const finishCost = (d, doubleOut) => {
+  if (!doubleOut) return d.c * 3;
+  if (d.l === 'Bull') return 14;
+  return DOUBLE_ORDER.indexOf(d.v / 2);
+};
+
+const cache = {};
+function routes(score, doubleOut) {
+  const key = score + '|' + doubleOut;
+  if (cache[key]) return cache[key];
+  const found = new Map();
+  const finishers = doubleOut ? DARTS.filter(d => d.m === 2) : DARTS;
+  const add = (setup, last) => {
+    const s = [...setup].sort((a, b) => b.v - a.v);
+    const path = [...s, last];
+    const id = path.map(d => d.l).join(' ');
+    const cost = path.length * 1000 + s.reduce((x, d) => x + d.c * 4, 0)
+      + finishCost(last, doubleOut) - (s[0] ? s[0].v / 100 : 0);
+    found.set(id, {path, cost});
+  };
+  for (const last of finishers) {
+    const rest = score - last.v;
+    if (rest === 0) add([], last);
+    if (rest <= 0) continue;
+    for (const a of DARTS) {
+      if (a.v === rest) add([a], last);
+      for (const b of DARTS) if (a.v + b.v === rest) add([a, b], last);
+    }
+  }
+  return cache[key] = [...found.values()].sort((a, b) => a.cost - b.cost).map(r => r.path);
+}
+const minDarts = (score, doubleOut) => routes(score, doubleOut)[0]?.length ?? null;
+
+// Alle Summen, die mit 3 Darts möglich sind
+const POSSIBLE = new Set();
+{ const v = [0, ...DARTS.map(d => d.v)];
+  for (const a of v) for (const b of v) for (const c of v) POSSIBLE.add(a + b + c); }
+
+/* ---------- Bot ---------- */
+const BOARD = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+// Radien einer echten Scheibe in mm
+const R = {bull: 6.35, outer: 15.9, t1: 99, t2: 107, d1: 162, d2: 170};
+// Streuung in mm je Stufe 1–10 und der Average, der dabei etwa herauskommt
+const SIGMA = [30.3, 24.4, 19.9, 16.5, 14.3, 11.8, 10.7, 8.9, 7.4, 6.2];
+const LEVEL_AVG = [25, 32, 40, 48, 56, 65, 72, 82, 92, 102];
+
+function hitAt(x, y) { // [Feld, Faktor]
+  const r = Math.hypot(x, y);
+  if (r <= R.bull) return [25, 2];
+  if (r <= R.outer) return [25, 1];
+  if (r > R.d2) return [0, 1];
+  const deg = (Math.atan2(x, y) * 180 / Math.PI + 369) % 360;
+  return [BOARD[Math.floor(deg / 18)], r >= R.d1 ? 2 : (r >= R.t1 && r <= R.t2) ? 3 : 1];
+}
+
+function botThrow(rest, doubleOut, level) {
+  // Ziel: erster Dart des besten Checkout-Wegs, sonst Triple 20
+  const target = routes(rest, doubleOut)[0]?.[0];
+  const n = !target ? 20 : target.v === 25 || target.l === 'Bull' ? 25 : target.v / target.m;
+  const m = target ? target.m : 3;
+  let x = 0, y = 0;
+  if (n !== 25) {
+    const a = BOARD.indexOf(n) * 18 * Math.PI / 180;
+    const r = m === 3 ? (R.t1 + R.t2) / 2 : m === 2 ? (R.d1 + R.d2) / 2 : (R.t2 + R.d1) / 2;
+    x = r * Math.sin(a); y = r * Math.cos(a);
+  }
+  // Gauß-Streuung (Box-Muller)
+  const spread = SIGMA[level - 1] * Math.sqrt(-2 * Math.log(1 - Math.random()));
+  const dir = 2 * Math.PI * Math.random();
+  return hitAt(x + spread * Math.cos(dir), y + spread * Math.sin(dir));
+}
+
+/* ---------- Zustand ---------- */
+const KEY = 'darts501-v3', ARCHIVE = 'darts501-archiv';
+const cfg = {out: 'double', mode: 'legs', target: 3, perSet: 3, count: 2, opp: 'human', level: 3, start: 501};
+let S = null, history = [], log = [], mult = 1;
+// log: ein Eintrag je Dart: [Spieler, Feld, Faktor, Flags, Dart-Nr., Rest davor]
+let archive = [];
+const BUST = 1, LEG = 2, SET = 4, MATCH = 8;
+
+const $ = id => document.getElementById(id);
+function store(key, data) {
+  try { localStorage.setItem(key, JSON.stringify(data)); return true; }
+  catch (e) { flash('Speichern nicht möglich – bitte Sicherung erstellen'); return false; }
+}
+const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
+const save = () => store(KEY, {S, history, log});
+const currentGame = () => S && log.length
+  ? {id: S.id, date: S.date, start: S.start || 501, doubleOut: S.doubleOut, players: S.players.map(p => p.name), log} : null;
+const allGames = () => [...archive, currentGame()].filter(Boolean);
+const avg = p => p.darts ? (p.points / p.darts * 3).toFixed(2) : '0.00';
+const sum = darts => darts.reduce((x, d) => x + d.v, 0);
+
+function newGame(names) {
+  const old = currentGame();
+  if (old) { archive.push(old); store(ARCHIVE, archive); }
+  S = {start: cfg.start, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: new Date().toISOString(), doubleOut: cfg.out === 'double', mode: cfg.mode, target: cfg.target, perSet: cfg.perSet,
+       set: 1, leg: 1, setStarter: 0, legStarter: 0, turn: 0, over: false, visit: [],
+       players: names.map(name => ({name, rest: cfg.start, legs: 0, sets: 0, points: 0, darts: 0, last: ''}))};
+  if (cfg.opp === 'bot') {
+    const name = '🤖 Bot ' + cfg.level;
+    S.bot = {index: 1, level: cfg.level};
+    S.players = [S.players[0], {name, rest: cfg.start, legs: 0, sets: 0, points: 0, darts: 0, last: ''}];
+  }
+  history = []; log = []; mult = 1;
+}
+
+function rematch() {
+  Object.assign(cfg, {out: S.doubleOut ? 'double' : 'straight', mode: S.mode, target: S.target, perSet: S.perSet,
+    opp: S.bot ? 'bot' : 'human', level: S.bot?.level ?? cfg.level, start: S.start || 501});
+  newGame(S.players.filter((p, i) => i !== S.bot?.index).map(p => p.name));
+  save(); render();
+}
+
+const botsTurn = () => !!S?.bot && !S.over && S.turn === S.bot.index;
+let botTimer;
+function botTick() {
+  clearTimeout(botTimer);
+  if (!botsTurn()) return;
+  botTimer = setTimeout(() => {
+    // pausiert, solange ein Dialog offen oder eine andere Ansicht aktiv ist
+    if ($('game').classList.contains('hidden') || !$('modal').classList.contains('hidden') || !botsTurn()) return;
+    throwDart(...botThrow(S.players[S.turn].rest, S.doubleOut, S.bot.level), true);
+  }, 800);
+}
+
+function endVisit(bust) {
+  const p = S.players[S.turn];
+  p.last = S.visit.map(d => d.l).join(' ') + (bust ? ' · Bust' : ' = ' + sum(S.visit));
+  S.visit = [];
+  S.turn = (S.turn + 1) % S.players.length;
+}
+
+function winLeg() {
+  const p = S.players[S.turn], n = S.players.length;
+  p.legs++;
+  let title = 'Leg für ' + p.name;
+  if (S.mode === 'sets' && p.legs >= S.perSet) { p.sets++; title = 'Set für ' + p.name; }
+  S.over = (S.mode === 'sets' ? p.sets : p.legs) >= S.target;
+  const score = S.players.map(x => `${x.name}: ${S.mode === 'sets' ? x.sets + ' Sets · ' : ''}${x.legs} Legs · Ø ${avg(x)}`).join('\n');
+  S.visit = [];
+  if (!S.over) {
+    if (title.startsWith('Set')) {
+      S.set++; S.leg = 1;
+      S.setStarter = (S.setStarter + 1) % n;
+      S.legStarter = S.setStarter;
+      S.players.forEach(x => x.legs = 0);
+    } else {
+      S.leg++;
+      S.legStarter = (S.legStarter + 1) % n;
+    }
+    S.turn = S.legStarter;
+    S.players.forEach(x => { x.rest = S.start || 501; x.last = ''; });
+  }
+  return {title: S.over ? '🏆 ' + p.name + ' gewinnt!' : '🎯 ' + title, score};
+}
+
+/* ---------- Eingabe: ein Dart pro Tipp ---------- */
+function throwDart(value, m, byBot = false) {
+  if (!S || S.over || botsTurn() !== byBot) return;
+  history.push(JSON.stringify(S));
+  const p = S.players[S.turn];
+  const v = value * m;
+  const l = value === 0 ? 'Miss' : value === 25 ? (m === 2 ? 'Bull' : '25') : ['', '', 'D', 'T'][m] + value;
+  const rest = p.rest - v;
+  const bust = rest < 0 || (S.doubleOut && (rest === 1 || (rest === 0 && m !== 2)));
+  const entry = [S.turn, value, value ? m : 0, bust ? BUST : 0, S.visit.length, p.rest];
+  log.push(entry);
+  S.visit.push({v, m, l});
+  mult = 1;
+  let result = null, note = '';
+  if (bust) {
+    const before = sum(S.visit.slice(0, -1));
+    p.rest += before;
+    p.points -= before;
+    p.darts += 4 - S.visit.length; // Bust zählt als volle Aufnahme (3 Darts)
+    note = 'Bust! ' + p.name + ' bleibt bei ' + p.rest;
+    navigator.vibrate?.(200);
+    endVisit(true);
+  } else {
+    p.rest = rest; p.points += v; p.darts++;
+    if (rest === 0) {
+      const sets = p.sets;
+      result = winLeg();
+      entry[3] = LEG | (p.sets > sets ? SET : 0) | (S.over ? MATCH : 0);
+    }
+    else if (S.visit.length === 3) {
+      note = p.name + ': ' + S.visit.map(d => d.l).join(' ') + ' = ' + sum(S.visit);
+      endVisit(false);
+    }
+  }
+  save(); render(); flash(note);
+  if (result) showResult(result);
+}
+
+function showResult({title, score}) {
+  const next = S.over
+    ? [{label: 'Revanche', primary: true, run: rematch},
+       {label: 'Menü', run: showSetup}]
+    : [{label: 'Weiter', primary: true}];
+  modal(title, score, [...next, {label: '↶ Letzten Dart zurücknehmen', run: undo}]);
+}
+
+const canUndo = () => history.length > 0 && (!S.bot || log.some(e => e[0] !== S.bot.index));
+
+function undo() {
+  if (!canUndo()) return;
+  let thrower;
+  do { S = JSON.parse(history.pop()); thrower = log.pop()[0]; } while (S.bot && thrower === S.bot.index);
+  mult = 1;
+  save(); render(); flash('');
+}
+
+/* ---------- Anzeige ---------- */
+let flashTimer;
+function flash(text) {
+  $('msg').textContent = text;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => $('msg').textContent = '', 4000);
+}
+
+function button(label, cls, onClick) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = label; b.className = cls; b.onclick = onClick;
+  return b;
+}
+
+function el(tag, cls, text = '') {
+  const e = document.createElement(tag);
+  e.className = cls; e.textContent = text;
+  return e;
+}
+
+function modal(title, text, buttons) {
+  $('mTitle').textContent = title;
+  $('mText').textContent = text;
+  $('mButtons').replaceChildren(...buttons.map(o => button(o.label,
+    'w-full rounded-xl py-3 font-bold ' + (o.primary ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'),
+    () => { $('modal').classList.add('hidden'); o.run?.(); botTick(); })));
+  $('modal').classList.remove('hidden');
+}
+
+function render() {
+  const sets = S.mode === 'sets';
+  $('info').textContent = `${S.start || 501} · ${sets ? 'Set ' + S.set + ' · ' : ''}Leg ${S.leg} · First to ${S.target} ${sets ? 'Sets' : 'Legs'} · ${S.doubleOut ? 'DO' : 'SO'}`;
+  const n = S.players.length;
+  $('players').className = 'grid gap-1.5 ' + (n === 1 ? 'grid-cols-1' : 'grid-cols-2');
+  $('players').replaceChildren(...S.players.map((p, i) => {
+    const active = i === S.turn && !S.over;
+    const card = el('div', 'rounded-xl border-2 px-2 py-1 text-center min-w-0 ' +
+      (active ? 'border-emerald-400 bg-emerald-950' : 'border-slate-800 bg-slate-900'));
+    const many = n > 2;
+    const name = el('div', 'text-sm font-semibold truncate', p.name);
+    const score = el('div', 'font-black tabular-nums leading-none ' + (many ? 'text-2xl' : 'text-6xl'), p.rest);
+    const head = el('div', many ? 'flex justify-between items-center gap-1' : '');
+    head.append(name, score);
+    card.append(head,
+      el('div', 'text-xs text-slate-400', `${sets ? 'S ' + p.sets + ' · ' : ''}L ${p.legs} · Ø ${avg(p)}`),
+      el('div', 'text-xs text-slate-500 truncate', p.last || '–'));
+    return card;
+  }));
+
+  const left = 3 - S.visit.length;
+  const rest = S.players[S.turn].rest;
+  const path = S.over ? null : routes(rest, S.doubleOut).find(r => r.length <= left);
+  if (path) $('checkout').replaceChildren(...path.map(d => el('span', 'rounded-lg px-3 py-1 font-bold ' +
+    (d.m === 3 ? 'bg-rose-600' : d.m === 2 ? 'bg-emerald-600' : 'bg-slate-700'), d.l)));
+  else $('checkout').replaceChildren(el('span', 'text-sm text-slate-400',
+    S.over ? 'Spiel beendet' : `Kein Finish mit ${left} ${left === 1 ? 'Dart' : 'Darts'}`));
+
+  $('slots').replaceChildren(...[0, 1, 2].map(i => el('div',
+    'rounded-lg border h-10 flex items-center justify-center font-bold ' +
+    (i === S.visit.length ? 'border-emerald-400' : 'border-slate-700'), S.visit[i]?.l ?? '')));
+  $('total').textContent = sum(S.visit);
+  drawKeys();
+  botTick();
+}
+
+function drawKeys() {
+  $('multi').replaceChildren(...[['Single', 1, 'bg-slate-200 text-slate-950'], ['Double', 2, 'bg-emerald-500 text-slate-950'], ['Triple', 3, 'bg-rose-500 text-slate-950']]
+    .map(([label, m, on]) => button(label, 'rounded-xl py-3 font-bold ' + (mult === m ? on : 'bg-slate-800'),
+      () => { mult = m; drawKeys(); })));
+
+  const tone = mult === 3 ? 'bg-rose-950' : mult === 2 ? 'bg-emerald-950' : 'bg-slate-800';
+  $('pad').replaceChildren(...Array.from({length: 20}, (_, i) => button(['', '', 'D', 'T'][mult] + (i + 1),
+    'rounded-xl text-xl font-bold tabular-nums active:scale-95 ' + tone, () => throwDart(i + 1, mult))));
+
+  const cls = 'rounded-xl py-3 font-bold active:scale-95 ';
+  const outer = button('25', cls + 'bg-slate-800', () => throwDart(25, mult));
+  outer.disabled = mult === 3;
+  if (mult === 2) outer.textContent = 'D25';
+  const back = button('↶ Zurück', cls + 'bg-amber-900 text-amber-200', undo);
+  back.disabled = !canUndo();
+  $('extra').replaceChildren(
+    button('Miss', cls + 'bg-slate-800', () => throwDart(0, 1)),
+    outer,
+    button('Bull', cls + 'bg-red-800', () => throwDart(25, 2)),
+    back);
+  if (botsTurn()) for (const b of [...$('multi').children, ...$('pad').children, ...[...$('extra').children].slice(0, 3)]) b.disabled = true;
+}
+
+/* ---------- Statistik ---------- */
+const keyOf = name => name.trim().toLowerCase();
+
+function playerNames() {
+  const names = new Map();
+  for (const g of allGames()) for (const n of g.players) names.set(keyOf(n), n);
+  return [...names.values()].sort((a, b) => a.localeCompare(b, 'de'));
+}
+
+function statsFor(name, doubleOut) {
+  const t = {games: 0, matches: 0, sets: 0, legs: 0, legsPlayed: 0, darts: 0, points: 0, f9d: 0, f9p: 0,
+    thrown: 0, tries: 0, high: 0, finish: 0, best: {}, s60: 0, s100: 0, s140: 0, s180: 0, busts: 0,
+    miss: 0, doubles: 0, triples: 0, hits: {}};
+  for (const g of allGames()) {
+    if (g.doubleOut !== doubleOut) continue;
+    const me = g.players.findIndex(n => keyOf(n) === keyOf(name));
+    if (me < 0) continue;
+    t.games++;
+    let legDarts = 0, visit = 0;
+    for (const [who, value, m, flags, nr, rest] of g.log) {
+      if (who === me) {
+        if (nr === 0) visit = 0;
+        const v = value * m;
+        t.thrown++;
+        const field = value ? m + ':' + value : 'miss';
+        t.hits[field] = (t.hits[field] || 0) + 1;
+        if (!value) t.miss++;
+        if (m === 2) t.doubles++;
+        if (m === 3) t.triples++;
+        // Chance zum Auschecken: Rest ist mit genau einem Dart zu beenden
+        if (g.doubleOut ? (rest === 50 || (rest <= 40 && rest % 2 === 0)) : minDarts(rest, false) === 1) t.tries++;
+
+        let points = v, darts = 1;
+        if (flags & BUST) { points = -visit; darts = 3 - nr; t.busts++; }
+        const first9 = Math.min(darts, Math.max(0, 9 - legDarts));
+        t.points += points; t.darts += darts; legDarts += darts;
+        if (first9 || (flags & BUST && legDarts - darts - nr < 9)) { t.f9p += points; t.f9d += first9; }
+        visit += v;
+
+        if (!(flags & BUST) && (nr === 2 || flags & LEG)) {
+          t.high = Math.max(t.high, visit);
+          if (visit === 180) t.s180++;
+          else if (visit >= 140) t.s140++;
+          else if (visit >= 100) t.s100++;
+          else if (visit >= 60) t.s60++;
+        }
+        if (flags & LEG) {
+          t.legs++;
+          t.finish = Math.max(t.finish, rest + visit - v);
+          const start = g.start || 501;
+          t.best[start] = Math.min(t.best[start] ?? Infinity, legDarts);
+          if (flags & SET) t.sets++;
+          if (flags & MATCH) t.matches++;
+        }
+      }
+      if (flags & LEG) { t.legsPlayed++; legDarts = 0; }
+    }
+  }
+  return t;
+}
+
+const SVG = 'http://www.w3.org/2000/svg';
+function node(tag, attrs, text) {
+  const e = document.createElementNS(SVG, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+const heatColor = x => `hsl(0 ${Math.round(75 + 25 * x)}% ${Math.round(87 - 42 * x)}%)`; // blassrot → kräftiges Rot
+
+// ring: 0 = alle, 1 = Einfach, 2 = Doppel, 3 = Triple
+function heatmap(t, onPick, ring) {
+  const shown = key => !ring || Number(key.split(':')[0]) === ring;
+  const max = Math.max(1, ...Object.entries(t.hits).filter(([k]) => k !== 'miss' && shown(k)).map(([, c]) => c));
+  const svg = node('svg', {viewBox: '-226 -226 452 452', class: 'w-full select-none'});
+  const point = (r, deg) => `${(r * Math.sin(deg * Math.PI / 180)).toFixed(2)} ${(-r * Math.cos(deg * Math.PI / 180)).toFixed(2)}`;
+  svg.append(node('circle', {r: 225, fill: '#0b0b0c', stroke: '#3f3f46', 'stroke-width': 2}));
+  const wires = node('g', {fill: 'none', stroke: '#c9ccd1', 'stroke-width': 1, 'pointer-events': 'none'});
+  // make() liefert die Form eines Felds; darüber liegt ggf. die Hitze, beides ist antippbar
+  const add = (make, base, key, label) => {
+    const count = t.hits[key] || 0;
+    const pick = () => onPick(`${label}: ${count}× (${t.thrown ? (count / t.thrown * 100).toFixed(1) : 0} %)`);
+    const field = make();
+    field.setAttribute('fill', base);
+    field.onclick = pick;
+    svg.append(field);
+    if (count && shown(key)) {
+      const x = max > 1 ? Math.sqrt((count - 1) / (max - 1)) : 1, heat = make();
+      heat.setAttribute('fill', heatColor(x));
+      heat.setAttribute('class', 'heat');
+      heat.onclick = pick;
+      svg.append(heat);
+    }
+    wires.append(make());
+  };
+  // Maße wie beim Original, Ringe zum Antippen etwas verbreitert
+  BOARD.forEach((n, i) => {
+    const a = i * 18 - 9, b = a + 18, even = i % 2 === 0;
+    const single = even ? '#3f3f46' : '#85858f', band = even ? '#52525b' : '#a1a1aa';
+    for (const [r1, r2, m, prefix, base] of [[32, 97, 1, '', single], [97, 110, 3, 'T', band], [110, 157, 1, '', single], [157, 170, 2, 'D', band]])
+      add(() => node('path', {d: `M${point(r2, a)}A${r2} ${r2} 0 0 1 ${point(r2, b)}L${point(r1, b)}A${r1} ${r1} 0 0 0 ${point(r1, a)}Z`}),
+        base, m + ':' + n, prefix + n);
+  });
+  add(() => node('circle', {r: 32}), '#85858f', '1:25', '25');
+  add(() => node('circle', {r: 14}), '#52525b', '2:25', 'Bull');
+  svg.append(wires);
+  BOARD.forEach((n, i) => {
+    const [x, y] = point(197, i * 18).split(' ');
+    svg.append(node('text', {x, y, fill: '#f4f4f5', 'font-size': 28, 'font-weight': 700,
+      'text-anchor': 'middle', 'dominant-baseline': 'central'}, n));
+  });
+  return svg;
+}
+
+let statName = '', statsFrom = 'setup', statDouble = true, statRing = 0;
+function renderStats() {
+  const names = playerNames();
+  if (!names.some(n => keyOf(n) === keyOf(statName))) statName = names[0] || '';
+  $('statPlayers').replaceChildren(...names.map(n => button(n, 'rounded-lg px-3 py-2 text-sm font-semibold ' +
+    (keyOf(n) === keyOf(statName) ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'),
+    () => { statName = n; renderStats(); })));
+  if (!statName) $('statRule').replaceChildren();
+  if (!statName) return $('statBody').replaceChildren(el('p', 'text-center text-slate-400 py-8', 'Noch keine Würfe erfasst.'));
+
+  $('statRule').replaceChildren(...[['Double Out', true], ['Straight Out', false]].map(([label, val]) => button(label,
+    'rounded-xl py-3 font-semibold ' + (statDouble === val ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'),
+    () => { statDouble = val; renderStats(); })));
+  const t = statsFor(statName, statDouble);
+  if (!t.games) return $('statBody').replaceChildren(el('p', 'text-center text-slate-400 py-8',
+    `${statName} hat noch keine Würfe in ${statDouble ? 'Double' : 'Straight'} Out.`));
+  const per3 = (p, d) => d ? (p / d * 3).toFixed(2) : '–';
+  const pct = (a, b) => b ? (a / b * 100).toFixed(1) + ' %' : '–';
+  const tiles = (title, items) => {
+    const box = el('div', '');
+    const grid = el('div', 'grid grid-cols-3 gap-1.5');
+    grid.append(...items.map(([label, value]) => {
+      const tile = el('div', 'rounded-xl bg-slate-900 p-2 text-center');
+      tile.append(el('div', 'text-lg font-black tabular-nums', value), el('div', 'text-xs text-slate-400', label));
+      return tile;
+    }));
+    box.append(el('h2', 'text-xs uppercase tracking-widest text-slate-500 mb-1', title), grid);
+    return box;
+  };
+
+  const info = el('p', 'h-5 text-center text-sm text-amber-400', 'Feld antippen für Details');
+  const board = el('div', 'rounded-2xl bg-slate-900 p-2 space-y-1');
+  const legend = el('div', 'flex items-center gap-2 text-xs text-slate-400 px-2');
+  const bar = el('div', 'h-2 flex-1 rounded-full');
+  bar.style.background = `linear-gradient(to right,${[0, .25, .5, .75, 1].map(heatColor).join(',')})`;
+  legend.append(el('span', '', 'selten'), bar, el('span', '', 'oft'));
+  const map = el('div', '');
+  const filter = el('div', 'grid grid-cols-4 gap-1');
+  const drawMap = () => {
+    filter.replaceChildren(...['Alle', 'Einfach', 'Doppel', 'Triple'].map((label, i) => button(label,
+      'rounded-lg py-2 text-sm font-semibold ' + (statRing === i ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'),
+      () => { statRing = i; info.textContent = 'Feld antippen für Details'; drawMap(); })));
+    map.replaceChildren(heatmap(t, text => info.textContent = text, statRing));
+  };
+  drawMap();
+  board.append(filter, map, legend, info,
+    el('p', 'text-center text-xs text-slate-400', `Daneben (Miss): ${t.miss}× · ${pct(t.miss, t.thrown)}`));
+
+  const top = Object.entries(t.hits).filter(([k]) => k !== 'miss').sort((a, b) => b[1] - a[1]).slice(0, 3)
+    .map(([k, c]) => {
+      const [m, n] = k.split(':').map(Number);
+      return [n === 25 ? (m === 2 ? 'Bull' : '25') : ['', '', 'D', 'T'][m] + n, c + '×'];
+    });
+
+  $('statBody').replaceChildren(
+    tiles('Scoring', [['3-Dart-Ø', per3(t.points, t.darts)], ['First-9-Ø', per3(t.f9p, t.f9d)], ['Höchste Aufnahme', t.high],
+      ['60–99', t.s60], ['100–139', t.s100], ['140–179', t.s140], ['180er', t.s180], ['Busts', t.busts], ['Darts geworfen', t.thrown]]),
+    tiles('Finishing', [['Checkout-Quote', pct(t.legs, t.tries)], ['Höchstes Finish', t.finish || '–']]),
+    tiles('Bestes Leg (Darts)', [301, 501, 701].map(n => [String(n), t.best[n] ?? '–'])),
+    tiles('Bilanz', [['Spiele', t.games], ['Siege', t.matches], ['Legs gew./gesp.', t.legs + '/' + t.legsPlayed],
+      ['Sets gewonnen', t.sets], ['Double-Treffer', pct(t.doubles, t.thrown)], ['Triple-Treffer', pct(t.triples, t.thrown)]]),
+    el('h2', 'text-xs uppercase tracking-widest text-slate-500', 'Heatmap'), board,
+    ...(top.length ? [tiles('Häufigste Felder', top)] : []));
+}
+
+function showStats(from, name) {
+  statsFrom = from;
+  statDouble = from === 'game' ? S.doubleOut : cfg.out === 'double';
+  if (name) statName = name;
+  $('setup').classList.add('hidden');
+  $('game').classList.add('hidden');
+  $('stats').classList.remove('hidden');
+  $('statMsg').textContent = '';
+  renderStats();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Sicherung ---------- */
+function exportData() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(allGames())], {type: 'application/json'}));
+  a.download = 'darts-statistik-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+const validGame = g => g && typeof g.id === 'string' && Array.isArray(g.players) && g.players.every(n => typeof n === 'string')
+  && Array.isArray(g.log) && g.log.every(e => Array.isArray(e) && e.length === 6 && e.every(Number.isFinite));
+
+function importData(text) {
+  let data;
+  try { data = JSON.parse(text); } catch (e) {}
+  if (!Array.isArray(data) || !data.every(validGame)) return $('statMsg').textContent = 'Keine gültige Sicherungsdatei';
+  const byId = new Map(archive.map(g => [g.id, g]));
+  for (const g of data) {
+    if (g.id === S?.id) continue;
+    if (!byId.has(g.id) || byId.get(g.id).log.length < g.log.length) byId.set(g.id, g);
+  }
+  archive = [...byId.values()];
+  const ok = store(ARCHIVE, archive);
+  renderStats();
+  $('statMsg').textContent = ok ? 'Sicherung geladen' : 'Geladen, aber Speichern nicht möglich';
+}
+
+/* ---------- Bildschirm wach halten ---------- */
+let lock = null;
+async function keepAwake() {
+  try { lock = await navigator.wakeLock?.request('screen'); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !$('game').classList.contains('hidden')) keepAwake();
+});
+
+/* ---------- Setup ---------- */
+function choices(id, options, key) {
+  $(id).replaceChildren(...options.map(([label, val]) => button(label,
+    'rounded-xl py-3 font-semibold ' + (cfg[key] === val ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'),
+    () => { cfg[key] = val; drawSetup(); })));
+}
+const numbers = list => list.map(n => [String(n), n]);
+
+function drawSetup() {
+  $('title').textContent = cfg.start;
+  choices('optStart', numbers([301, 501, 701]), 'start');
+  choices('optOut', [['Double Out', 'double'], ['Straight Out', 'straight']], 'out');
+  choices('optMode', [['Legs', 'legs'], ['Sets', 'sets']], 'mode');
+  $('targetLabel').textContent = (cfg.mode === 'sets' ? 'Sets' : 'Legs') + ' zum Sieg (First to)';
+  choices('optTarget', numbers([1, 2, 3, 5, 7]), 'target');
+  choices('optPerSet', numbers([1, 2, 3]), 'perSet');
+  $('perSetBox').classList.toggle('hidden', cfg.mode !== 'sets');
+  choices('optCount', numbers([1, 2, 3, 4]), 'count');
+  const vsBot = cfg.opp === 'bot';
+  choices('optOpp', [['Mitspieler', 'human'], ['🤖 Bot', 'bot']], 'opp');
+  choices('optLevel', numbers([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), 'level');
+  $('levelLabel').textContent = `Bot-Stufe ${cfg.level} · Average etwa ${LEVEL_AVG[cfg.level - 1]}`;
+  $('botBox').classList.toggle('hidden', !vsBot);
+  $('optCount').classList.toggle('hidden', vsBot);
+  const old = [...$('names').children].map(i => i.value);
+  $('names').replaceChildren(...Array.from({length: vsBot ? 1 : cfg.count}, (_, i) => {
+    const input = el('input', 'w-full rounded-xl bg-slate-900 border border-slate-700 px-4 py-3');
+    input.placeholder = 'Spieler ' + (i + 1);
+    input.maxLength = 16;
+    input.value = old[i] ?? '';
+    input.setAttribute('list', 'known');
+    return input;
+  }));
+}
+
+function showSetup() {
+  $('stats').classList.add('hidden');
+  $('known').replaceChildren(...playerNames().map(n => new Option(n, n)));
+  $('game').classList.add('hidden');
+  $('setup').classList.remove('hidden');
+  $('resume').classList.toggle('hidden', !S || S.over);
+  lock?.release(); lock = null;
+}
+function showGame() {
+  $('stats').classList.add('hidden');
+  $('setup').classList.add('hidden');
+  $('game').classList.remove('hidden');
+  render(); keepAwake();
+}
+
+$('start').onclick = () => {
+  newGame([...$('names').children].map((i, n) => i.value.trim() || 'Spieler ' + (n + 1)));
+  save(); showGame();
+};
+$('resume').onclick = showGame;
+$('menu').onclick = showSetup;
+
+$('toStats').onclick = () => showStats('setup');
+$('gameStats').onclick = () => showStats('game', S.players[S.turn].name);
+$('closeStats').onclick = () => statsFrom === 'game' ? showGame() : showSetup();
+$('export').onclick = exportData;
+$('import').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0];
+  if (f) importData(await f.text());
+  e.target.value = '';
+};
+
+archive = read(ARCHIVE) || [];
+const stored = read(KEY);
+if (stored?.S) { S = stored.S; history = stored.history || []; log = stored.log || []; }
+drawSetup();
+showSetup();
+
+/* ---------- PWA ---------- */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+navigator.storage?.persist?.(); // Browser bitten, die Statistik nicht automatisch zu löschen
+</script>
+</body>
+</html>

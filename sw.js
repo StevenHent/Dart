@@ -1,5 +1,5 @@
 // Bei jeder neuen Version VERSION ändern, damit das Handy die Dateien neu lädt
-const VERSION = 'darts-900790ab';
+const VERSION = 'darts-ddfeb5fc';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'];
 
 self.addEventListener('install', e => {

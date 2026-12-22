@@ -329,6 +329,9 @@
   .items-center {
     align-items: center;
   }
+  .items-end {
+    align-items: flex-end;
+  }
   .items-stretch {
     align-items: stretch;
   }
@@ -392,6 +395,10 @@
   }
   .rounded-xl {
     border-radius: var(--radius-xl);
+  }
+  .rounded-t {
+    border-top-left-radius: 0.25rem;
+    border-top-right-radius: 0.25rem;
   }
   .border {
     border-style: var(--tw-border-style);
@@ -467,11 +474,17 @@
   .p-3 {
     padding: calc(var(--spacing) * 3);
   }
+  .p-4 {
+    padding: calc(var(--spacing) * 4);
+  }
   .p-5 {
     padding: calc(var(--spacing) * 5);
   }
   .p-6 {
     padding: calc(var(--spacing) * 6);
+  }
+  .px-1 {
+    padding-inline: var(--spacing);
   }
   .px-2 {
     padding-inline: calc(var(--spacing) * 2);
@@ -857,6 +870,11 @@
   button{touch-action:manipulation;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
   button:disabled{opacity:.3}
   .hidden{display:none!important}
+  #level{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;cursor:pointer}
+  #level::-webkit-slider-runnable-track{height:12px;border-radius:99px;background:linear-gradient(to right,#22c55e,#eab308,#f97316,#dc2626)}
+  #level::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-10px;border-radius:50%;background:#f8fafc;border:6px solid var(--level-color);box-shadow:0 2px 6px #000a}
+  #level::-moz-range-track{height:12px;border-radius:99px;background:linear-gradient(to right,#22c55e,#eab308,#f97316,#dc2626)}
+  #level::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#f8fafc;border:6px solid var(--level-color)}
 </style>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased">
@@ -877,7 +895,15 @@
   <div><p id="targetLabel" class="text-sm text-slate-400 mb-1"></p><div id="optTarget" class="grid grid-cols-5 gap-2"></div></div>
   <div id="perSetBox"><p class="text-sm text-slate-400 mb-1">Legs pro Set (First to)</p><div id="optPerSet" class="grid grid-cols-3 gap-2"></div></div>
   <div><p class="text-sm text-slate-400 mb-1">Gegner</p><div id="optOpp" class="grid grid-cols-2 gap-2"></div></div>
-  <div id="botBox"><p id="levelLabel" class="text-sm text-slate-400 mb-1"></p><div id="optLevel" class="grid grid-cols-5 gap-2"></div></div>
+  <div id="botBox" class="rounded-2xl bg-slate-900 p-4 space-y-2">
+    <div class="flex justify-between items-end">
+      <div><p class="text-sm text-slate-400">Bot-Stufe <span id="levelNum"></span></p><p id="levelName" class="text-xl font-black"></p></div>
+      <div class="text-right"><p class="text-sm text-slate-400">Average etwa</p><p id="levelAvg" class="text-3xl font-black tabular-nums"></p></div>
+    </div>
+    <div id="levelBars" class="flex items-end gap-1 h-12 px-1" aria-hidden="true"></div>
+    <input id="level" type="range" min="1" max="10" step="1" aria-label="Bot-Stufe">
+    <div class="flex justify-between text-xs text-slate-500"><span>leicht</span><span>schwer</span></div>
+  </div>
   <div><p class="text-sm text-slate-400 mb-1">Spieler</p><div id="optCount" class="grid grid-cols-4 gap-2 mb-2"></div><div id="names" class="space-y-2"></div><datalist id="known"></datalist></div>
   <button id="start" class="w-full rounded-2xl bg-emerald-500 text-slate-950 font-bold text-lg py-4">Spiel starten</button>
 </section>
@@ -1535,6 +1561,28 @@ function choices(id, options, key) {
 }
 const numbers = list => list.map(n => [String(n), n]);
 
+const LEVEL_NAMES = ['Einsteiger', 'Anfänger', 'Freizeitspieler', 'Kneipenspieler', 'Fortgeschritten',
+  'Vereinsspieler', 'Ligaspieler', 'Turnierspieler', 'Halbprofi', 'Profi'];
+const levelColor = i => `hsl(${Math.round(140 - 140 * i / 9)} 80% 50%)`; // grün → rot
+
+function drawLevel() {
+  const i = cfg.level - 1;
+  $('level').value = cfg.level;
+  $('level').setAttribute('aria-valuetext', `Stufe ${cfg.level}, ${LEVEL_NAMES[i]}, Average etwa ${LEVEL_AVG[i]}`);
+  $('level').style.setProperty('--level-color', levelColor(i));
+  $('levelNum').textContent = cfg.level;
+  $('levelName').textContent = LEVEL_NAMES[i];
+  $('levelName').style.color = levelColor(i);
+  $('levelAvg').textContent = LEVEL_AVG[i];
+  // ansteigende Balken: gefüllt bis zur gewählten Stufe
+  $('levelBars').replaceChildren(...LEVEL_AVG.map((_, n) => {
+    const bar = el('div', 'flex-1 rounded-t');
+    bar.style.height = 20 + n * 8.9 + '%';
+    bar.style.background = n <= i ? levelColor(n) : '#1e293b';
+    return bar;
+  }));
+}
+
 function drawSetup() {
   $('title').textContent = cfg.start;
   choices('optStart', numbers([301, 501, 701]), 'start');
@@ -1547,8 +1595,7 @@ function drawSetup() {
   choices('optCount', numbers([1, 2, 3, 4]), 'count');
   const vsBot = cfg.opp === 'bot';
   choices('optOpp', [['Mitspieler', 'human'], ['🤖 Bot', 'bot']], 'opp');
-  choices('optLevel', numbers([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), 'level');
-  $('levelLabel').textContent = `Bot-Stufe ${cfg.level} · Average etwa ${LEVEL_AVG[cfg.level - 1]}`;
+  drawLevel();
   $('botBox').classList.toggle('hidden', !vsBot);
   $('optCount').classList.toggle('hidden', vsBot);
   const old = [...$('names').children].map(i => i.value);
@@ -1588,6 +1635,7 @@ $('resume').onclick = showGame;
 $('menu').onclick = showHome;
 $('alt').onclick = () => { altIndex++; render(); };
 $('play').onclick = showSetup;
+$('level').oninput = e => { cfg.level = Number(e.target.value); drawLevel(); };
 $('toHome').onclick = showHome;
 
 $('statPlayers').onchange = e => { statName = e.target.value; renderStats(); };

@@ -60,6 +60,7 @@
     --text-5xl--line-height: 1;
     --text-6xl: 3.75rem;
     --text-6xl--line-height: 1;
+    --font-weight-normal: 400;
     --font-weight-semibold: 600;
     --font-weight-bold: 700;
     --font-weight-black: 900;
@@ -260,6 +261,9 @@
   .hidden {
     display: none;
   }
+  .table {
+    display: table;
+  }
   .h-2 {
     height: calc(var(--spacing) * 2);
   }
@@ -278,11 +282,17 @@
   .h-dvh {
     height: 100dvh;
   }
+  .max-h-full {
+    max-height: 100%;
+  }
   .min-h-44 {
     min-height: calc(var(--spacing) * 44);
   }
   .min-h-dvh {
     min-height: 100dvh;
+  }
+  .w-2\/5 {
+    width: calc(2 / 5 * 100%);
   }
   .w-16 {
     width: calc(var(--spacing) * 16);
@@ -304,6 +314,9 @@
   }
   .shrink-0 {
     flex-shrink: 0;
+  }
+  .table-fixed {
+    table-layout: fixed;
   }
   .auto-rows-fr {
     grid-auto-rows: minmax(0, 1fr);
@@ -408,6 +421,10 @@
     border-style: var(--tw-border-style);
     border-width: 2px;
   }
+  .border-b {
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 1px;
+  }
   .border-emerald-400 {
     border-color: var(--color-emerald-400);
   }
@@ -483,6 +500,9 @@
   .p-6 {
     padding: calc(var(--spacing) * 6);
   }
+  .px-0\.5 {
+    padding-inline: calc(var(--spacing) * 0.5);
+  }
   .px-1 {
     padding-inline: var(--spacing);
   }
@@ -521,6 +541,9 @@
   }
   .text-center {
     text-align: center;
+  }
+  .text-left {
+    text-align: left;
   }
   .text-right {
     text-align: right;
@@ -580,6 +603,10 @@
     --tw-font-weight: var(--font-weight-bold);
     font-weight: var(--font-weight-bold);
   }
+  .font-normal {
+    --tw-font-weight: var(--font-weight-normal);
+    font-weight: var(--font-weight-normal);
+  }
   .font-semibold {
     --tw-font-weight: var(--font-weight-semibold);
     font-weight: var(--font-weight-semibold);
@@ -587,6 +614,9 @@
   .tracking-widest {
     --tw-tracking: var(--tracking-widest);
     letter-spacing: var(--tracking-widest);
+  }
+  .break-words {
+    overflow-wrap: break-word;
   }
   .whitespace-pre-line {
     white-space: pre-line;
@@ -948,9 +978,10 @@
 </section>
 
 <div id="modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-5 z-10">
-  <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-700 p-6 text-center space-y-4">
+  <div class="w-full max-w-sm max-h-full overflow-y-auto rounded-3xl bg-slate-900 border border-slate-700 p-5 text-center space-y-4">
     <h2 id="mTitle" class="text-2xl font-black"></h2>
     <p id="mText" class="text-slate-400 whitespace-pre-line"></p>
+    <div id="mExtra"></div>
     <div id="mButtons" class="flex flex-col gap-2"></div>
   </div>
 </div>
@@ -1031,7 +1062,11 @@ const BOARD = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 1
 // Radien einer echten Scheibe in mm
 const R = {bull: 6.35, outer: 15.9, t1: 99, t2: 107, d1: 162, d2: 170};
 // Streuung in mm je Stufe 1–10 und der Average, der dabei etwa herauskommt
-const SIGMA = [30.3, 24.4, 19.9, 16.5, 14.3, 11.8, 10.7, 8.9, 7.4, 6.2];
+// getrennt nach Regel (true = Double Out, false = Straight Out)
+const SIGMA = {
+  true: [30.6, 24.2, 19.7, 16.4, 14.3, 12.1, 10.6, 8.8, 7.4, 6.1],
+  false: [60, 40.3, 26.6, 20.3, 16.7, 13.8, 12.1, 10.1, 8.3, 6.7]
+};
 const LEVEL_AVG = [25, 32, 40, 48, 56, 65, 72, 82, 92, 102];
 
 function hitAt(x, y) { // [Feld, Faktor]
@@ -1055,7 +1090,7 @@ function botThrow(rest, doubleOut, level) {
     x = r * Math.sin(a); y = r * Math.cos(a);
   }
   // Gauß-Streuung (Box-Muller)
-  const spread = SIGMA[level - 1] * Math.sqrt(-2 * Math.log(1 - Math.random()));
+  const spread = SIGMA[doubleOut][level - 1] * Math.sqrt(-2 * Math.log(1 - Math.random()));
   const dir = 2 * Math.PI * Math.random();
   return hitAt(x + spread * Math.cos(dir), y + spread * Math.sin(dir));
 }
@@ -1210,12 +1245,45 @@ function throwDart(value, m, byBot = false) {
   if (!hold) flushResult();
 }
 
+// Vergleich aller Spieler nur für das gerade beendete Match
+function matchTable() {
+  // Spieler über ihre Position auswerten, damit gleiche Namen nicht vermischt werden
+  const game = {...currentGame(), players: S.players.map((p, i) => String(i))};
+  const stats = S.players.map((p, i) => statsFor(String(i), S.doubleOut, [game]));
+  const avg3 = (p, d) => d ? (p / d * 3).toFixed(2) : '–';
+  const range = (t, n) => t.visits ? `${n} (${Math.round(n / t.visits * 100)} %)` : n;
+  const rows = [
+    ...(S.mode === 'sets' ? [['Sets', t => t.sets]] : []),
+    ['Legs', t => t.legs],
+    ['3-Dart-Ø', t => avg3(t.points, t.darts)],
+    ['First-9-Ø', t => avg3(t.f9p, t.f9d)],
+    ['Höchste Aufnahme', t => t.high],
+    ['60–99', t => range(t, t.s60)],
+    ['100–139', t => range(t, t.s100)],
+    ['140–179', t => range(t, t.s140)],
+    ['180er', t => t.s180],
+    ['Checkout-Quote', t => t.tries ? Math.round(t.legs / t.tries * 100) + ' %' : '–'],
+    ['Höchstes Finish', t => t.finish || '–'],
+    ['Bestes Leg (Darts)', t => t.best[S.start || 501] ?? '–'],
+    ['Busts', t => t.busts]];
+  const table = el('table', 'w-full table-fixed tabular-nums ' + (S.players.length > 2 ? 'text-xs' : 'text-sm'));
+  const line = (label, cells, cls) => {
+    const tr = el('tr', cls);
+    tr.append(el('th', 'w-2/5 text-left font-normal text-slate-400 py-1', label), ...cells.map(c => el('td', 'break-words px-0.5', c)));
+    return tr;
+  };
+  table.append(line('', S.players.map(p => p.name), 'font-bold border-b border-slate-700'),
+    ...rows.map(([label, value]) => line(label, stats.map(value), 'border-b border-slate-800')));
+  return table;
+}
+
 function showResult({title, score}) {
   const next = S.over
     ? [{label: 'Revanche', primary: true, run: rematch},
        {label: 'Menü', run: showHome}]
     : [{label: 'Weiter', primary: true}];
-  modal(title, score, [...next, {label: '↶ Letzten Dart zurücknehmen', run: undo}]);
+  modal(title, S.over ? '' : score, [...next, {label: '↶ Letzten Dart zurücknehmen', run: undo}]);
+  if (S.over) $('mExtra').replaceChildren(matchTable());
 }
 
 const canUndo = () => history.length > 0 && (!S.bot || log.some(e => e[0] !== S.bot.index));
@@ -1252,6 +1320,7 @@ function el(tag, cls, text = '') {
 function modal(title, text, buttons) {
   $('mTitle').textContent = title;
   $('mText').textContent = text;
+  $('mExtra').replaceChildren();
   $('mButtons').replaceChildren(...buttons.map(o => button(o.label,
     'w-full rounded-xl py-3 font-bold ' + (o.primary ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'),
     () => { $('modal').classList.add('hidden'); o.run?.(); botTick(); })));
@@ -1332,7 +1401,7 @@ function playerNames() {
 
 function statsFor(name, doubleOut, games = allGames()) {
   const t = {games: 0, matches: 0, sets: 0, legs: 0, legsPlayed: 0, darts: 0, points: 0, f9d: 0, f9p: 0,
-    thrown: 0, tries: 0, high: 0, finish: 0, best: {}, s60: 0, s100: 0, s140: 0, s180: 0, busts: 0,
+    thrown: 0, tries: 0, high: 0, finish: 0, best: {}, s60: 0, s100: 0, s140: 0, s180: 0, busts: 0, visits: 0,
     miss: 0, doubles: 0, triples: 0, hits: {}};
   for (const g of games) {
     if (g.doubleOut !== doubleOut) continue;
@@ -1360,6 +1429,7 @@ function statsFor(name, doubleOut, games = allGames()) {
         if (first9 || (flags & BUST && legDarts - darts - nr < 9)) { t.f9p += points; t.f9d += first9; }
         visit += v;
 
+        if (flags & (BUST | LEG) || nr === 2) t.visits++;
         if (!(flags & BUST) && (nr === 2 || flags & LEG)) {
           t.high = Math.max(t.high, visit);
           if (visit === 180) t.s180++;
@@ -1463,9 +1533,11 @@ function renderStats() {
   const tiles = (title, items) => {
     const box = el('div', '');
     const grid = el('div', 'grid grid-cols-3 gap-1.5');
-    grid.append(...items.map(([label, value]) => {
+    grid.append(...items.map(([label, value, extra]) => {
       const tile = el('div', 'rounded-xl bg-slate-900 p-2 text-center');
-      tile.append(el('div', 'text-lg font-black tabular-nums', value), el('div', 'text-xs text-slate-400', label));
+      tile.append(el('div', 'text-lg font-black tabular-nums', value));
+      if (extra) tile.append(el('div', 'text-sm font-semibold text-emerald-400 tabular-nums', extra));
+      tile.append(el('div', 'text-xs text-slate-400', label));
       return tile;
     }));
     box.append(el('h2', 'text-xs uppercase tracking-widest text-slate-500 mb-1', title), grid);
@@ -1478,33 +1550,37 @@ function renderStats() {
   const bar = el('div', 'h-2 flex-1 rounded-full');
   bar.style.background = `linear-gradient(to right,${[0, .25, .5, .75, 1].map(heatColor).join(',')})`;
   legend.append(el('span', '', 'selten'), bar, el('span', '', 'oft'));
+  const topBox = el('div', '');
+  const drawTop = () => {
+    const top = Object.entries(t.hits).map(([k, c]) => [...k.split(':').map(Number), c])
+      .filter(([m, n]) => n && (!statRing || m === statRing)) // 'miss' hat keine Feldnummer
+      .sort((a, b) => b[2] - a[2]).slice(0, 3)
+      .map(([m, n, c]) => [n === 25 ? (m === 2 ? 'Bull' : '25') : ['', '', 'D', 'T'][m] + n, c + '×']);
+    const title = 'Häufigste Felder' + ['', ' · Einfach', ' · Doppel', ' · Triple'][statRing];
+    topBox.replaceChildren(top.length ? tiles(title, top) : el('p', 'text-center text-sm text-slate-400', title + ': noch keine Treffer'));
+  };
   const map = el('div', '');
   const filter = el('div', 'grid grid-cols-4 gap-1');
   const drawMap = () => {
     filter.replaceChildren(...['Alle', 'Einfach', 'Doppel', 'Triple'].map((label, i) => button(label,
       'rounded-lg py-2 text-sm font-semibold ' + (statRing === i ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'),
-      () => { statRing = i; info.textContent = 'Feld antippen für Details'; drawMap(); })));
+      () => { statRing = i; info.textContent = 'Feld antippen für Details'; drawMap(); drawTop(); })));
     map.replaceChildren(heatmap(t, text => info.textContent = text, statRing));
   };
   drawMap();
+  drawTop();
   board.append(filter, map, legend, info,
     el('p', 'text-center text-xs text-slate-400', `Daneben (Miss): ${t.miss}× · ${pct(t.miss, t.thrown)}`));
 
-  const top = Object.entries(t.hits).filter(([k]) => k !== 'miss').sort((a, b) => b[1] - a[1]).slice(0, 3)
-    .map(([k, c]) => {
-      const [m, n] = k.split(':').map(Number);
-      return [n === 25 ? (m === 2 ? 'Bull' : '25') : ['', '', 'D', 'T'][m] + n, c + '×'];
-    });
-
   $('statBody').replaceChildren(
     tiles('Scoring', [['3-Dart-Ø', per3(t.points, t.darts)], ['First-9-Ø', per3(t.f9p, t.f9d)], ['Höchste Aufnahme', t.high],
-      ['60–99', t.s60], ['100–139', t.s100], ['140–179', t.s140], ['180er', t.s180], ['Busts', t.busts], ['Darts geworfen', t.thrown]]),
+      ['60–99', t.s60, pct(t.s60, t.visits)], ['100–139', t.s100, pct(t.s100, t.visits)], ['140–179', t.s140, pct(t.s140, t.visits)], ['180er', t.s180], ['Busts', t.busts], ['Darts geworfen', t.thrown]]),
     tiles('Finishing', [['Checkout-Quote', pct(t.legs, t.tries)], ['Höchstes Finish', t.finish || '–']]),
     tiles('Bestes Leg (Darts)', [301, 501, 701].map(n => [String(n), t.best[n] ?? '–'])),
     tiles('Bilanz', [...(single ? [] : [['Spiele', t.games], ['Siege', t.matches]]), ['Legs gew./gesp.', t.legs + '/' + t.legsPlayed],
       ['Sets gewonnen', t.sets], ['Double-Treffer', pct(t.doubles, t.thrown)], ['Triple-Treffer', pct(t.triples, t.thrown)]]),
     el('h2', 'text-xs uppercase tracking-widest text-slate-500', 'Heatmap'), board,
-    ...(top.length ? [tiles('Häufigste Felder', top)] : []));
+    topBox);
 }
 
 function showStats(from, name) {
@@ -1627,9 +1703,14 @@ function showGame() {
   render(); keepAwake(); flushResult();
 }
 
-$('start').onclick = () => {
+function startGame() {
   newGame([...$('names').children].map((i, n) => i.value.trim() || 'Spieler ' + (n + 1)));
   save(); showGame();
+}
+$('start').onclick = () => {
+  if (!S || S.over || !log.length) return startGame();
+  modal('Laufendes Spiel beenden?', 'Es kann danach nicht fortgesetzt werden. Die geworfenen Darts bleiben in der Statistik.',
+    [{label: 'Neues Spiel starten', primary: true, run: startGame}, {label: 'Abbrechen'}]);
 };
 $('resume').onclick = showGame;
 $('menu').onclick = showHome;

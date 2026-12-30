@@ -25,8 +25,10 @@
     --color-emerald-500: oklch(69.6% 0.17 162.48);
     --color-emerald-600: oklch(59.6% 0.145 163.225);
     --color-emerald-950: oklch(26.2% 0.051 172.552);
+    --color-rose-300: oklch(81% 0.117 11.638);
     --color-rose-500: oklch(64.5% 0.246 16.439);
     --color-rose-600: oklch(58.6% 0.253 17.585);
+    --color-rose-800: oklch(45.5% 0.188 13.697);
     --color-rose-950: oklch(27.1% 0.105 12.094);
     --color-slate-100: oklch(96.8% 0.007 247.896);
     --color-slate-200: oklch(92.9% 0.013 255.508);
@@ -431,6 +433,9 @@
   .border-emerald-500 {
     border-color: var(--color-emerald-500);
   }
+  .border-rose-800 {
+    border-color: var(--color-rose-800);
+  }
   .border-slate-600 {
     border-color: var(--color-slate-600);
   }
@@ -630,6 +635,9 @@
   .text-emerald-400 {
     color: var(--color-emerald-400);
   }
+  .text-rose-300 {
+    color: var(--color-rose-300);
+  }
   .text-slate-100 {
     color: var(--color-slate-100);
   }
@@ -672,6 +680,9 @@
     --tw-scale-y: 95%;
     --tw-scale-z: 95%;
     scale: var(--tw-scale-x) var(--tw-scale-y);
+  }
+  .disabled\:opacity-40:disabled {
+    opacity: 40%;
   }
 }
 @property --tw-space-y-reverse {
@@ -964,14 +975,23 @@
   <button id="closeStats" class="rounded-lg bg-slate-800 px-3 py-2 text-sm">← Zurück</button>
   <h1 class="text-2xl font-black">Statistiken</h1>
   <div id="statScope" class="grid grid-cols-2 gap-2"></div>
-  <label id="statPlayerBox" class="block text-sm text-slate-400">Spieler
-    <select id="statPlayers" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 px-4 py-3 text-base text-slate-100"></select>
-  </label>
+  <div id="statPickers" class="grid grid-cols-2 gap-2">
+    <label class="block min-w-0 text-sm text-slate-400">Spieler
+      <select id="statPlayers" class="mt-1 w-full min-w-0 rounded-xl bg-slate-900 border border-slate-700 px-3 py-3 text-base text-slate-100 disabled:opacity-40"></select>
+    </label>
+    <label class="block min-w-0 text-sm text-slate-400">Bots
+      <select id="statBots" class="mt-1 w-full min-w-0 rounded-xl bg-slate-900 border border-slate-700 px-3 py-3 text-base text-slate-100 disabled:opacity-40"></select>
+    </label>
+  </div>
   <div id="statRule" class="grid grid-cols-2 gap-2"></div>
   <div id="statBody" class="space-y-3"></div>
   <div class="grid grid-cols-2 gap-2 pt-2">
     <button id="export" class="rounded-xl bg-slate-800 py-3 text-sm">Sicherung speichern</button>
     <button id="import" class="rounded-xl bg-slate-800 py-3 text-sm">Sicherung laden</button>
+  </div>
+  <div class="space-y-2 pt-2">
+    <button id="resetOne" class="w-full rounded-xl border border-rose-800 text-rose-300 py-3 text-sm"></button>
+    <button id="resetAll" class="w-full rounded-xl bg-rose-950 text-rose-300 py-3 text-sm font-bold">Alle Statistiken zurücksetzen</button>
   </div>
   <p id="statMsg" class="text-center text-xs text-amber-400"></p>
   <input id="file" type="file" accept=".json,application/json" class="hidden">
@@ -1129,9 +1149,10 @@ function store(key, data) {
   catch (e) { flash('Speichern nicht möglich – bitte Sicherung erstellen'); return false; }
 }
 const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
-const save = () => store(KEY, {S, history, log});
+let skip = {}; // Zurücksetzen der laufenden Partie: Spielerposition -> Anzahl ignorierter Log-Einträge
+const save = () => store(KEY, {S, history, log, skip});
 const currentGame = () => S && log.length
-  ? {id: S.id, date: S.date, start: S.start || 501, doubleOut: S.doubleOut, players: S.players.map(p => p.name), log} : null;
+  ? {id: S.id, date: S.date, start: S.start || 501, doubleOut: S.doubleOut, players: S.players.map(p => p.name), log, skip} : null;
 const allGames = () => [...archive, currentGame()].filter(Boolean);
 const avg = p => p.darts ? (p.points / p.darts * 3).toFixed(2) : '0.00';
 const sum = darts => darts.reduce((x, d) => x + d.v, 0);
@@ -1148,7 +1169,7 @@ function newGame(names) {
     S.bot = {index: 1, level: cfg.level};
     S.players = [S.players[0], {name, rest: cfg.start, legs: 0, sets: 0, points: 0, darts: 0, last: ''}];
   }
-  history = []; log = []; mult = 1;
+  history = []; log = []; skip = {}; mult = 1;
 }
 
 function rematch() {
@@ -1293,6 +1314,7 @@ function undo() {
   clearHold();
   let thrower;
   do { S = JSON.parse(history.pop()); thrower = log.pop()[0]; } while (S.bot && thrower === S.bot.index);
+  for (const i in skip) skip[i] = Math.min(skip[i], log.length);
   mult = 1;
   save(); render(); flash('');
 }
@@ -1393,9 +1415,12 @@ function drawKeys() {
 /* ---------- Statistik ---------- */
 const keyOf = name => name.trim().toLowerCase();
 
+// zählt das Spiel noch für diesen Spieler, oder wurde es vollständig zurückgesetzt?
+const counts = (g, i) => g.skip?.[i] === undefined || g.log.some((e, k) => k >= g.skip[i] && e[0] === i);
+
 function playerNames() {
   const names = new Map();
-  for (const g of allGames()) for (const n of g.players) names.set(keyOf(n), n);
+  for (const g of allGames()) g.players.forEach((n, i) => { if (counts(g, i)) names.set(keyOf(n), n); });
   return [...names.values()].sort((a, b) => a.localeCompare(b, 'de'));
 }
 
@@ -1406,11 +1431,16 @@ function statsFor(name, doubleOut, games = allGames()) {
   for (const g of games) {
     if (g.doubleOut !== doubleOut) continue;
     const me = g.players.findIndex(n => keyOf(n) === keyOf(name));
-    if (me < 0) continue;
+    if (me < 0 || !counts(g, me)) continue;
+    const from = g.skip?.[me] ?? 0;
     t.games++;
     let legDarts = 0, visit = 0;
-    for (const [who, value, m, flags, nr, rest] of g.log) {
-      if (who === me) {
+    for (const [index, [who, value, m, flags, nr, rest]] of g.log.entries()) {
+      if (who === me && index < from) {
+        // zurückgesetzt: nur die Dart-Zählung im Leg fortführen
+        if (nr === 0) visit = 0;
+        legDarts += flags & BUST ? 3 - nr : 1;
+      } else if (who === me) {
         if (nr === 0) visit = 0;
         const v = value * m;
         t.thrown++;
@@ -1446,7 +1476,7 @@ function statsFor(name, doubleOut, games = allGames()) {
           if (flags & MATCH) t.matches++;
         }
       }
-      if (flags & LEG) { t.legsPlayed++; legDarts = 0; }
+      if (flags & LEG) { if (index >= from) t.legsPlayed++; legDarts = 0; }
     }
   }
   return t;
@@ -1507,6 +1537,21 @@ function heatmap(t, onPick, ring) {
 }
 
 let statName = '', statsFrom = 'home', statScope = 'all', statDouble = true, statRing = 0;
+const isBot = name => name.startsWith('🤖 Bot ');
+// ein Name ist ausgewählt: im anderen Feld steht der Platzhalter
+function fillPicker(id, names) {
+  const select = $(id);
+  const active = names.some(n => keyOf(n) === keyOf(statName));
+  const options = names.map(n => new Option(n.replace('🤖 ', ''), n, false, keyOf(n) === keyOf(statName)));
+  if (!active) {
+    const hint = new Option(names.length ? 'Wählen …' : 'Keine', '', false, true);
+    hint.disabled = true;
+    options.unshift(hint);
+  }
+  select.replaceChildren(...options);
+  select.disabled = !names.length;
+}
+
 function renderStats() {
   const single = statScope === 'game';
   const names = single ? S.players.map(p => p.name) : playerNames();
@@ -1515,9 +1560,15 @@ function renderStats() {
     'rounded-xl py-3 font-semibold ' + (statScope === val ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'),
     () => { statScope = val; if (val === 'game') statDouble = S.doubleOut; renderStats(); })));
   $('statRule').classList.toggle('hidden', single); // ein Spiel hat nur eine Regel
-  if (!names.some(n => keyOf(n) === keyOf(statName))) statName = names[0] || '';
-  $('statPlayers').replaceChildren(...names.map(n => new Option(n, n, false, keyOf(n) === keyOf(statName))));
-  $('statPlayerBox').classList.toggle('hidden', !names.length);
+  const humans = names.filter(n => !isBot(n));
+  const bots = names.filter(isBot).sort((a, b) => a.localeCompare(b, 'de', {numeric: true}));
+  if (!names.some(n => keyOf(n) === keyOf(statName))) statName = humans[0] || bots[0] || '';
+  fillPicker('statPlayers', humans);
+  fillPicker('statBots', bots);
+  $('statPickers').classList.toggle('hidden', !names.length);
+  $('resetOne').classList.toggle('hidden', !statName);
+  $('resetOne').textContent = `Statistik von ${statName} zurücksetzen`;
+  $('resetAll').classList.toggle('hidden', !playerNames().length);
   if (!statName) $('statRule').replaceChildren();
   if (!statName) return $('statBody').replaceChildren(el('p', 'text-center text-slate-400 py-8', 'Noch keine Würfe erfasst.'));
 
@@ -1603,7 +1654,15 @@ function exportData() {
 }
 
 const validGame = g => g && typeof g.id === 'string' && Array.isArray(g.players) && g.players.every(n => typeof n === 'string')
-  && Array.isArray(g.log) && g.log.every(e => Array.isArray(e) && e.length === 6 && e.every(Number.isFinite));
+  && Array.isArray(g.log) && g.log.every(e => Array.isArray(e) && e.length === 6 && e.every(Number.isFinite))
+  && (g.skip === undefined || Object.values(g.skip ?? {0: ''}).every(Number.isFinite));
+
+// nur was in beiden Ständen zurückgesetzt ist, bleibt zurückgesetzt
+function mergeSkip(a = {}, b = {}) {
+  const result = {};
+  for (const i in a) if (i in b) result[i] = Math.min(a[i], b[i]);
+  return result;
+}
 
 function importData(text) {
   let data;
@@ -1611,13 +1670,39 @@ function importData(text) {
   if (!Array.isArray(data) || !data.every(validGame)) return $('statMsg').textContent = 'Keine gültige Sicherungsdatei';
   const byId = new Map(archive.map(g => [g.id, g]));
   for (const g of data) {
-    if (g.id === S?.id) continue;
-    if (!byId.has(g.id) || byId.get(g.id).log.length < g.log.length) byId.set(g.id, g);
+    if (g.id === S?.id) { skip = mergeSkip(skip, g.skip); save(); continue; }
+    const old = byId.get(g.id);
+    if (!old) { byId.set(g.id, g); continue; }
+    byId.set(g.id, {...(old.log.length < g.log.length ? g : old), skip: mergeSkip(old.skip, g.skip)});
   }
   archive = [...byId.values()];
   const ok = store(ARCHIVE, archive);
   renderStats();
   $('statMsg').textContent = ok ? 'Sicherung geladen' : 'Geladen, aber Speichern nicht möglich';
+}
+
+/* ---------- Zurücksetzen ---------- */
+function resetStats(name) { // ohne Namen: alle Spieler und Bots
+  const mark = (g, target) => g.players.forEach((n, i) => {
+    if (!name || keyOf(n) === keyOf(name)) target[i] = g.log.length;
+  });
+  if (name) for (const g of archive) mark(g, g.skip = {...g.skip});
+  else archive = [];
+  // Spiele, in denen für niemanden mehr etwas zählt, ganz löschen
+  archive = archive.filter(g => g.players.some((n, i) => counts(g, i)));
+  const running = currentGame();
+  if (running) mark(running, skip);
+  const ok = store(ARCHIVE, archive) && (!S || save());
+  renderStats();
+  $('statMsg').textContent = !ok ? 'Zurücksetzen konnte nicht gespeichert werden'
+    : name ? `Statistik von ${name} zurückgesetzt` : 'Alle Statistiken zurückgesetzt';
+}
+
+function askReset(name) {
+  modal(name ? `Statistik von ${name} zurücksetzen?` : 'Wirklich alle Statistiken zurücksetzen?',
+    (name ? 'Double Out und Straight Out werden gelöscht.' : 'Alle Spieler und Bots werden gelöscht.')
+    + ' Ohne vorher gespeicherte Sicherung lässt sich das nicht rückgängig machen.',
+    [{label: 'Ja, zurücksetzen', primary: true, run: () => resetStats(name)}, {label: 'Abbrechen'}]);
 }
 
 /* ---------- Bildschirm wach halten ---------- */
@@ -1719,7 +1804,9 @@ $('play').onclick = showSetup;
 $('level').oninput = e => { cfg.level = Number(e.target.value); drawLevel(); };
 $('toHome').onclick = showHome;
 
-$('statPlayers').onchange = e => { statName = e.target.value; renderStats(); };
+for (const id of ['statPlayers', 'statBots']) $(id).onchange = e => { statName = e.target.value; $('statMsg').textContent = ''; renderStats(); };
+$('resetOne').onclick = () => askReset(statName);
+$('resetAll').onclick = () => askReset();
 $('toStats').onclick = () => showStats('home');
 $('gameStats').onclick = () => showStats('game', S.players[S.turn].name);
 $('closeStats').onclick = () => statsFrom === 'game' ? showGame() : showHome();
@@ -1733,7 +1820,7 @@ $('file').onchange = async e => {
 
 archive = read(ARCHIVE) || [];
 const stored = read(KEY);
-if (stored?.S) { S = stored.S; history = stored.history || []; log = stored.log || []; }
+if (stored?.S) { S = stored.S; history = stored.history || []; log = stored.log || []; skip = stored.skip || {}; }
 drawSetup();
 showHome();
 
